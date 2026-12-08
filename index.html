@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusGrid — Smart Campus, Attendance & Placement Ecosystem</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    .tab-panel { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- App Shell -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center font-bold text-white shadow-sm">CG</div>
+        <div>
+          <span class="font-bold tracking-tight text-base block leading-none">CampusGrid</span>
+          <span class="text-[11px] text-slate-400">Attendance & Placement OS</span>
+        </div>
+      </div>
+      <button id="mobile-menu-btn" aria-label="Toggle Navigation" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="hidden lg:flex lg:w-72 bg-slate-900 text-slate-200 flex-col justify-between shrink-0 lg:sticky lg:top-0 lg:h-screen z-20 border-r border-slate-800">
+      <div>
+        <!-- Brand Header -->
+        <div class="hidden lg:flex items-center gap-3 px-6 py-5 border-b border-slate-800">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-indigo-700 flex items-center justify-center font-extrabold text-white text-lg shadow-lg">
+            CG
+          </div>
+          <div>
+            <h1 class="font-bold text-white text-lg tracking-tight leading-tight">CampusGrid</h1>
+            <p class="text-xs text-slate-400">Smart Campus & Attendance OS</p>
+          </div>
+        </div>
+
+        <!-- Live Telemetry Status -->
+        <div class="px-5 pt-4 pb-2">
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Campus Vertical</p>
+              <p class="text-xs font-medium text-emerald-400 flex items-center gap-1.5 mt-0.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                Telemetry & Roll-Call Live
+              </p>
+            </div>
+            <span class="text-[11px] font-semibold bg-brand-600/20 text-brand-300 border border-brand-500/30 px-2 py-0.5 rounded-md">
+              AY 2026-27
+            </span>
+          </div>
+        </div>
+
+        <!-- 5 Navigation Tabs -->
+        <nav class="px-3 py-3 space-y-1" aria-label="Main Navigation">
+          <button data-tab="overview" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-brand-600 text-white shadow-sm transition">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <span>1. Overview & Telemetry</span>
+          </button>
+
+          <button data-tab="attendance" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            <span>2. Student Attendance</span>
+          </button>
+
+          <button data-tab="placement" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            <span>3. Placement & Skill Engine</span>
+          </button>
+
+          <button data-tab="resources" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+            <span>4. Smart Lab Scheduler</span>
+          </button>
+
+          <button data-tab="drives" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span>5. Recruitment & Events</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Utilities & Exports -->
+      <div class="p-4 border-t border-slate-800 space-y-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-1">Controls & Exports</p>
+        <button id="theme-toggle-btn" class="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold py-2 px-3 rounded-xl border border-slate-700 transition">
+          <span id="theme-toggle-label">Switch to Dark Mode</span>
+        </button>
+        <button id="export-csv-btn" class="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold py-2 px-3 rounded-xl border border-slate-700 transition">
+          <span>Export CSV (With Attendance%)</span>
+        </button>
+        <button id="export-readme-btn" class="w-full flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold py-2 px-3 rounded-xl transition">
+          <span>Download README.md</span>
+        </button>
+        <button id="reset-demo-btn" class="w-full text-[11px] text-rose-400 hover:text-rose-300 py-1 font-medium transition">
+          Reset Demo Dataset
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+      <!-- Context Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300 border border-brand-200 dark:border-brand-700/50">
+              Campus Environment Vertical
+            </span>
+            <span id="live-clock" class="text-xs text-slate-500 dark:text-slate-400 font-medium"></span>
+          </div>
+          <h2 id="page-title" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight mt-1">
+            Campus Operations & Telemetry Overview
+          </h2>
+          <p id="page-subtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Unified intelligence across student attendance, placement readiness, lab occupancy, and hiring pipelines.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="switchTab('attendance')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition">
+            Mark Attendance
+          </button>
+          <button onclick="switchTab('placement')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700 shadow-sm transition">
+            + Evaluate Student
+          </button>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- TAB 1: OVERVIEW & TELEMETRY                                         -->
+      <!-- =================================================================== -->
+      <section id="tab-overview" class="tab-panel mt-6 space-y-6">
+        <!-- 4 KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Placement Readiness Index</span>
+            <div class="mt-2.5 flex items-baseline gap-2">
+              <span id="kpi-readiness" class="text-3xl font-extrabold text-slate-900 dark:text-white">0%</span>
+              <span id="kpi-cohort-count" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full">0 Students</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Weighted: Tech 30%, CGPA 25%, Skills 20%, Projects 15%, Attend 10%</p>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Campus Attendance Rate</span>
+            <div class="mt-2.5 flex items-baseline gap-2">
+              <span id="kpi-attendance" class="text-3xl font-extrabold text-slate-900 dark:text-white">0%</span>
+              <span id="kpi-att-warning" class="text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-full">0 &lt; 75%</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">75% minimum attendance required for placement drive auto-eligibility</p>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Campus Lab Occupancy</span>
+            <div class="mt-2.5 flex items-baseline gap-2">
+              <span id="kpi-occupancy" class="text-3xl font-extrabold text-slate-900 dark:text-white">0%</span>
+              <span id="kpi-seats" class="text-xs font-semibold text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/60 px-2 py-0.5 rounded-full">0 / 0 Seats</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Live smart lab utilization & clash-free scheduling</p>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Energy Efficiency Score</span>
+            <div class="mt-2.5 flex items-baseline gap-2">
+              <span id="kpi-energy" class="text-3xl font-extrabold text-slate-900 dark:text-white">0/100</span>
+              <span id="kpi-standby-count" class="text-xs font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-2 py-0.5 rounded-full">0 Eco-Standby</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Automated standby power savings on unoccupied facilities</p>
+          </div>
+        </div>
+
+        <!-- Departmental Readiness Bars & Automated Campus Insights -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Departmental Placement Readiness</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Average readiness index across CSE, IT, ECE, and MECH departments</p>
+            <div id="dept-bars-container" class="space-y-4"></div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Automated Campus Insights</h3>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">Live Rules</span>
+              </div>
+              <div id="insights-feed" class="space-y-3"></div>
+            </div>
+            <button onclick="switchTab('attendance')" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-brand-600 hover:bg-slate-800 dark:hover:bg-brand-700 text-white text-xs font-semibold transition">
+              Open Daily Roll-Call Register →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 2: STUDENT ATTENDANCE                                           -->
+      <!-- =================================================================== -->
+      <section id="tab-attendance" class="tab-panel hidden mt-6 space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Daily Roll-Call Register (7 cols) -->
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Daily Roll-Call Register</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Select a session date and mark Present, Late, or Absent per student</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="date" id="att-date" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100" />
+                <button id="mark-all-present-btn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+                  Mark All Present
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto mt-4">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <th class="py-3 px-3">Student</th>
+                    <th class="py-3 px-3">Dept</th>
+                    <th class="py-3 px-3">Current Status</th>
+                    <th class="py-3 px-3 text-right">Mark Roll-Call</th>
+                  </tr>
+                </thead>
+                <tbody id="roll-call-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+              </table>
+            </div>
+
+            <div class="mt-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200">
+              <strong>Policy Rule:</strong> Students must maintain at least <strong>75% cumulative attendance</strong> (Present or Late) to qualify for automatic recruitment drive registration.
+            </div>
+          </div>
+
+          <!-- Right: Cumulative Summary + Recent Sessions Log (5 cols) -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Cumulative Attendance Summary</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Live standing across all recorded class sessions</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <th class="py-2.5 px-2">Student</th>
+                      <th class="py-2.5 px-2">Sessions</th>
+                      <th class="py-2.5 px-2">Rate</th>
+                      <th class="py-2.5 px-2 text-right">Standing</th>
+                    </tr>
+                  </thead>
+                  <tbody id="att-summary-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Recent Attendance Sessions</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Click any date row to load that day's roll-call</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <th class="py-2 px-2">Date</th>
+                      <th class="py-2 px-2">Present</th>
+                      <th class="py-2 px-2">Late</th>
+                      <th class="py-2 px-2">Absent</th>
+                    </tr>
+                  </thead>
+                  <tbody id="att-history-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 3: PLACEMENT & SKILL GAP ENGINE                                 -->
+      <!-- =================================================================== -->
+      <section id="tab-placement" class="tab-panel hidden mt-6 space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <!-- Simulator Form (5 cols) -->
+          <div class="xl:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm h-fit">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Weighted Diagnostic Engine</span>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">Placement Readiness & Skill Gap Simulator</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
+              Formula: 30% Tech/DSA + 25% CGPA + 20% Role Skills + 15% Projects + 10% Attendance.
+            </p>
+
+            <form id="simulator-form" class="space-y-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="sim-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Student Name</label>
+                  <input id="sim-name" type="text" required placeholder="e.g., Aarav Sharma" value="Aarav Sharma"
+                    class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+                </div>
+                <div>
+                  <label for="sim-dept" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Department</label>
+                  <select id="sim-dept" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                    <option value="CSE">CSE</option>
+                    <option value="IT">IT</option>
+                    <option value="ECE">ECE</option>
+                    <option value="MECH">MECH</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div>
+                  <label for="sim-cgpa" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">CGPA (0-10)</label>
+                  <input id="sim-cgpa" type="number" step="0.1" min="0" max="10" value="8.4" required
+                    class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+                </div>
+                <div>
+                  <label for="sim-tech" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tech (0-100)</label>
+                  <input id="sim-tech" type="number" min="0" max="100" value="76" required
+                    class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+                </div>
+                <div>
+                  <label for="sim-projects" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Projects</label>
+                  <input id="sim-projects" type="number" min="0" max="15" value="2" required
+                    class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+                </div>
+                <div>
+                  <label for="sim-att" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Attend %</label>
+                  <input id="sim-att" type="number" min="0" max="100" value="88" required
+                    class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+                </div>
+              </div>
+
+              <div>
+                <label for="sim-role" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Target Track</label>
+                <select id="sim-role" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                  <option value="Full-Stack">Full-Stack</option>
+                  <option value="Data & AI">Data & AI</option>
+                  <option value="Cloud & DevOps">Cloud & DevOps</option>
+                  <option value="Core Systems">Core Systems</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="sim-skills" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Current Skills (comma-separated)</label>
+                <input id="sim-skills" type="text" value="JavaScript, React, SQL, Git"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              </div>
+
+              <!-- Diagnostic Output -->
+              <div id="simulator-output" class="rounded-xl bg-slate-900 dark:bg-slate-950 text-white p-4 border border-slate-800 space-y-2.5"></div>
+
+              <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button type="button" id="run-sim-btn" class="py-2.5 px-4 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-xs font-semibold transition">
+                  Calculate Readiness
+                </button>
+                <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">
+                  + Save to Cohort Directory
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Student Cohort Directory (7 cols) -->
+          <div class="xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Student Cohort Directory</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Displays live attendance standing and weighted readiness score</p>
+              </div>
+              <select id="filter-dept" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                <option value="ALL">All Departments</option>
+                <option value="CSE">CSE</option>
+                <option value="IT">IT</option>
+                <option value="ECE">ECE</option>
+                <option value="MECH">MECH</option>
+              </select>
+            </div>
+
+            <div class="overflow-x-auto mt-4 flex-1">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <th class="py-3 px-3">Student & Track</th>
+                    <th class="py-3 px-3">Dept</th>
+                    <th class="py-3 px-3">CGPA</th>
+                    <th class="py-3 px-3">Attendance</th>
+                    <th class="py-3 px-3">Readiness</th>
+                  </tr>
+                </thead>
+                <tbody id="students-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 4: SMART LAB SCHEDULER                                          -->
+      <!-- =================================================================== -->
+      <section id="tab-resources" class="tab-panel hidden mt-6 space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Labs & Eco-Standby Cards (6 cols) -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Campus Labs & Eco-Standby Control</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-4">
+                Toggle Eco-Standby on unoccupied labs to cut idle HVAC and workstation wattage by 75%.
+              </p>
+              <div id="labs-grid" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- Conflict-Checked Booking Form & Table (6 cols) -->
+          <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm h-fit">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Book Facility (Conflict-Checked)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-4">
+              Interval overlap detection blocks double-bookings automatically.
+            </p>
+
+            <form id="booking-form" class="space-y-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="book-lab" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Lab / Seminar Hall</label>
+                  <select id="book-lab" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"></select>
+                </div>
+                <div>
+                  <label for="book-date" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Date</label>
+                  <input id="book-date" type="date" required
+                    class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="book-start" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Start Time</label>
+                  <input id="book-start" type="time" value="10:00" required
+                    class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+                </div>
+                <div>
+                  <label for="book-end" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">End Time</label>
+                  <input id="book-end" type="time" value="12:00" required
+                    class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+                </div>
+              </div>
+
+              <div>
+                <label for="book-title" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Session Title / Organizer</label>
+                <input id="book-title" type="text" required placeholder="e.g., AI Bootcamp — IEEE Student Branch"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              </div>
+
+              <div id="booking-alert" class="hidden rounded-xl p-3 text-xs border"></div>
+
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">
+                Verify & Confirm Booking
+              </button>
+            </form>
+
+            <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white mb-3">Scheduled Bookings</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <th class="py-2 px-2">Facility</th>
+                      <th class="py-2 px-2">Date</th>
+                      <th class="py-2 px-2">Window</th>
+                      <th class="py-2 px-2">Session</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bookings-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 5: RECRUITMENT & EVENTS                                         -->
+      <!-- =================================================================== -->
+      <section id="tab-drives" class="tab-panel hidden mt-6 space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Publish Drive Form (4 cols) -->
+          <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm h-fit">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Placement Cell Portal</span>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">Launch Hiring Drive / Event</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
+              Auto-registration enforces both the minimum CGPA cutoff and <strong>&ge; 75% attendance</strong>.
+            </p>
+
+            <form id="drive-form" class="space-y-3.5">
+              <div>
+                <label for="drive-company" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Company / Event Name</label>
+                <input id="drive-company" type="text" required placeholder="e.g., Acme Cloud Systems"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              </div>
+
+              <div>
+                <label for="drive-role" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Role / Event Type</label>
+                <input id="drive-role" type="text" required placeholder="e.g., SDE-1 / Campus Hackathon"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="drive-cutoff" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Min CGPA Cutoff</label>
+                  <input id="drive-cutoff" type="number" step="0.1" min="0" max="10" value="7.5" required
+                    class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+                </div>
+                <div>
+                  <label for="drive-date" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Drive Date</label>
+                  <input id="drive-date" type="date" required
+                    class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">
+                + Publish Drive
+              </button>
+            </form>
+          </div>
+
+          <!-- Active Drives List (8 cols) -->
+          <div class="lg:col-span-8 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Active Drives & Applicant Pipeline</h3>
+            <div id="drives-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE, ROLE SKILLS & DEFAULT DATASET
+    // =========================================================================
+    const STORAGE_KEY = 'campusgrid_ecosystem_v2';
+
+    const ROLE_SKILLS = {
+      'Full-Stack': ['JavaScript', 'TypeScript', 'React', 'Node.js', 'SQL', 'Git'],
+      'Data & AI': ['Python', 'SQL', 'Pandas', 'Machine Learning', 'Statistics', 'Git'],
+      'Cloud & DevOps': ['Linux', 'Docker', 'Kubernetes', 'AWS', 'CI/CD', 'Git'],
+      'Core Systems': ['C++', 'Operating Systems', 'Computer Networks', 'DBMS', 'Data Structures', 'Git'],
+    };
+
+    const STAGES = ['Registered', 'Assessment', 'Interview', 'Offered'];
+
+    const DEFAULT_STATE = {
+      theme: 'light',
+      students: [
+        { id: 1, name: 'Ananya Verma', dept: 'CSE', role: 'Full-Stack', cgpa: 8.9, tech: 86, projects: 4, skills: ['JavaScript', 'React', 'Node.js', 'SQL', 'Git'] },
+        { id: 2, name: 'Rohan Kulkarni', dept: 'IT', role: 'Data & AI', cgpa: 8.1, tech: 78, projects: 3, skills: ['Python', 'SQL', 'Pandas', 'Git'] },
+        { id: 3, name: 'Sneha Patil', dept: 'ECE', role: 'Core Systems', cgpa: 7.8, tech: 72, projects: 2, skills: ['C++', 'Data Structures', 'Computer Networks', 'Git'] },
+        { id: 4, name: 'Vikram Joshi', dept: 'MECH', role: 'Cloud & DevOps', cgpa: 7.4, tech: 64, projects: 1, skills: ['Linux', 'Git'] },
+      ],
+      attendance: {
+        '2026-12-04': { 1: 'Present', 2: 'Present', 3: 'Present', 4: 'Absent' },
+        '2026-12-05': { 1: 'Present', 2: 'Present', 3: 'Late', 4: 'Absent' },
+        '2026-12-07': { 1: 'Present', 2: 'Absent', 3: 'Present', 4: 'Present' },
+        '2026-12-08': { 1: 'Present', 2: 'Present', 3: 'Present', 4: 'Absent' },
+      },
+      labs: [
+        { id: 'L1', name: 'AI & High-Performance Computing Lab', capacity: 60, occupied: 42, standby: false, watts: 3400 },
+        { id: 'L2', name: 'Full-Stack Software Engineering Lab', capacity: 50, occupied: 12, standby: false, watts: 2100 },
+        { id: 'L3', name: 'IoT & Embedded Systems Lab', capacity: 40, occupied: 0, standby: true, watts: 450 },
+        { id: 'L4', name: 'Placement Auditorium & Seminar Hall', capacity: 180, occupied: 65, standby: false, watts: 4200 },
+      ],
+      bookings: [
+        { id: 1, labId: 'L1', date: '2026-12-10', start: '10:00', end: '12:00', title: 'ML Model Optimization Workshop' },
+        { id: 2, labId: 'L4', date: '2026-12-10', start: '14:00', end: '16:30', title: 'Pre-Placement Tech Talk' },
+      ],
+      drives: [
+        {
+          id: 1,
+          company: 'NovaStack Technologies',
+          role: 'Software Engineer (Full-Stack)',
+          cutoff: 7.5,
+          date: '2026-12-15',
+          applicants: [
+            { name: 'Ananya Verma', stage: 'Interview' },
+            { name: 'Rohan Kulkarni', stage: 'Assessment' },
+          ],
+        },
+        {
+          id: 2,
+          company: 'QuantEdge Analytics',
+          role: 'Data Analyst Intern',
+          cutoff: 7.8,
+          date: '2026-12-18',
+          applicants: [
+            { name: 'Ananya Verma', stage: 'Registered' },
+          ],
+        },
+      ],
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Storage save failed:', e);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      }[m]));
+    }
+
+    function showToast(title, message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const styles = {
+        success: 'bg-slate-900 text-white border-emerald-500/60',
+        warning: 'bg-amber-950 text-amber-50 border-amber-500/60',
+        error: 'bg-rose-950 text-rose-50 border-rose-500/60',
+      };
+      const dot = {
+        success: 'bg-emerald-400',
+        warning: 'bg-amber-400',
+        error: 'bg-rose-400',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-xl border p-3.5 shadow-xl transition-all duration-300 ${styles[type] || styles.success}`;
+      el.innerHTML = `
+        <div class="flex items-start gap-2.5">
+          <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${dot[type] || dot.success}"></span>
+          <div class="text-xs">
+            <p class="font-bold">${escapeHtml(title)}</p>
+            <p class="text-slate-300 mt-0.5">${escapeHtml(message)}</p>
+          </div>
+        </div>
+      `;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3400);
+    }
+
+    // =========================================================================
+    // ATTENDANCE & READINESS SCORING LOGIC
+    // =========================================================================
+    function getStudentAttendance(student) {
+      if (typeof student.manualAttendance === 'number') {
+        return { present: '-', total: '-', pct: Math.round(student.manualAttendance) };
+      }
+      const dates = Object.keys(state.attendance);
+      let total = 0;
+      let present = 0;
+      dates.forEach((d) => {
+        const status = state.attendance[d]?.[student.id];
+        if (status) {
+          total += 1;
+          if (status === 'Present' || status === 'Late') present += 1;
+        }
+      });
+      const pct = total ? Math.round((present / total) * 100) : 100;
+      return { present, total, pct };
+    }
+
+    // Weighted Formula: 30% Tech + 25% CGPA + 20% Role Skills + 15% Projects + 10% Attendance
+    function evaluateStudent(student) {
+      const { cgpa, tech, projects, role, skills } = student;
+      const required = ROLE_SKILLS[role] || [];
+      const normalizedUser = skills.map((s) => s.trim().toLowerCase()).filter(Boolean);
+      const matched = required.filter((req) => normalizedUser.includes(req.toLowerCase()));
+      const missing = required.filter((req) => !normalizedUser.includes(req.toLowerCase()));
+
+      const attPct = student.id ? getStudentAttendance(student).pct : (Number(student.manualAttendance) || 85);
+
+      const techScore = Math.min(100, Math.max(0, Number(tech)));
+      const cgpaScore = Math.min(10, Math.max(0, Number(cgpa))) * 10;
+      const skillScore = required.length ? (matched.length / required.length) * 100 : 100;
+      const projScore = Math.min(100, Math.max(0, Number(projects)) * 25);
+      const attScore = Math.min(100, Math.max(0, attPct));
+
+      const total = Math.round(
+        techScore * 0.30 +
+        cgpaScore * 0.25 +
+        skillScore * 0.20 +
+        projScore * 0.15 +
+        attScore * 0.10
+      );
+
+      const roadmap = [
+        `Weeks 1–2: Close priority skill gaps (${missing.slice(0, 2).join(', ') || 'System Design & Scalability'}) via daily sprints.`,
+        `Week 3: Build & deploy 1 end-to-end ${role} capstone project with clean GitHub documentation.`,
+        `Week 4: Sustain ≥ 75% attendance (current: ${attPct}%) and complete 3 timed mock technical interviews.`,
+      ];
+
+      return { score: total, matched, missing, roadmap, attPct };
+    }
+
+    function timeToMinutes(t) {
+      const [h, m] = t.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    // =========================================================================
+    // TAB NAVIGATION
+    // =========================================================================
+    const TAB_META = {
+      overview: {
+        title: 'Campus Operations & Telemetry Overview',
+        subtitle: 'Unified intelligence across student attendance, placement readiness, lab occupancy, and hiring pipelines.',
+      },
+      attendance: {
+        title: 'Student Attendance & Eligibility Register',
+        subtitle: 'Daily roll-call tracking with automated 75% minimum attendance compliance alerts.',
+      },
+      placement: {
+        title: 'Placement Readiness & Skill Gap Engine',
+        subtitle: 'Evaluate weighted readiness scores, identify missing skills, and generate 30-day prep roadmaps.',
+      },
+      resources: {
+        title: 'Smart Lab Scheduler & Eco-Standby Control',
+        subtitle: 'Conflict-checked facility reservations with automated standby wattage reduction.',
+      },
+      drives: {
+        title: 'Recruitment Drives & Campus Events',
+        subtitle: 'Eligibility-aware hiring pipelines requiring both CGPA cutoff and ≥ 75% attendance.',
+      },
+    };
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-brand-600 text-white shadow-sm transition'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition';
+      });
+
+      if (TAB_META[tabId]) {
+        document.getElementById('page-title').textContent = TAB_META[tabId].title;
+        document.getElementById('page-subtitle').textContent = TAB_META[tabId].subtitle;
+      }
+
+      const sidebar = document.getElementById('sidebar');
+      if (window.innerWidth < 1024 && !sidebar.classList.contains('hidden')) {
+        sidebar.classList.add('hidden');
+      }
+
+      renderAll();
+    }
+
+    // =========================================================================
+    // RENDERERS
+    // =========================================================================
+    function renderOverview() {
+      const scores = state.students.map((s) => evaluateStudent(s).score);
+      const avgReadiness = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+
+      const attValues = state.students.map((s) => getStudentAttendance(s).pct);
+      const avgAtt = attValues.length ? Math.round(attValues.reduce((a, b) => a + b, 0) / attValues.length) : 0;
+      const lowAttCount = state.students.filter((s) => getStudentAttendance(s).pct < 75).length;
+
+      const totalCap = state.labs.reduce((a, l) => a + l.capacity, 0);
+      const totalOcc = state.labs.reduce((a, l) => a + l.occupied, 0);
+      const occPct = totalCap ? Math.round((totalOcc / totalCap) * 100) : 0;
+
+      const standbyCount = state.labs.filter((l) => l.standby).length;
+      const energyScore = Math.min(100, 62 + standbyCount * 11 + Math.round((100 - occPct) * 0.15));
+
+      document.getElementById('kpi-readiness').textContent = `${avgReadiness}%`;
+      document.getElementById('kpi-cohort-count').textContent = `${state.students.length} Students`;
+
+      document.getElementById('kpi-attendance').textContent = `${avgAtt}%`;
+      const warnBadge = document.getElementById('kpi-att-warning');
+      warnBadge.textContent = `${lowAttCount} < 75%`;
+      warnBadge.className = lowAttCount > 0
+        ? 'text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded-full'
+        : 'text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full';
+
+      document.getElementById('kpi-occupancy').textContent = `${occPct}%`;
+      document.getElementById('kpi-seats').textContent = `${totalOcc} / ${totalCap} Seats`;
+
+      document.getElementById('kpi-energy').textContent = `${energyScore}/100`;
+      document.getElementById('kpi-standby-count').textContent = `${standbyCount} Eco-Standby`;
+
+      // Departmental Bars
+      const depts = ['CSE', 'IT', 'ECE', 'MECH'];
+      document.getElementById('dept-bars-container').innerHTML = depts.map((dept) => {
+        const group = state.students.filter((s) => s.dept === dept);
+        const avg = group.length
+          ? Math.round(group.reduce((a, s) => a + evaluateStudent(s).score, 0) / group.length)
+          : 0;
+        return `
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <span class="font-semibold text-slate-800 dark:text-slate-200">${dept} <span class="text-slate-400 font-normal">(${group.length} student${group.length === 1 ? '' : 's'})</span></span>
+              <span class="font-bold text-brand-600 dark:text-brand-400">${avg}% Readiness</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-brand-600 rounded-full transition-all duration-500" style="width: ${avg}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Automated Campus Insights
+      const underutilized = state.labs.filter((l) => !l.standby && l.occupied / l.capacity < 0.3);
+      const lowReady = state.students.filter((s) => evaluateStudent(s).score < 70);
+
+      document.getElementById('insights-feed').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 text-xs">
+          <p class="font-bold text-amber-900 dark:text-amber-200">Attendance Compliance</p>
+          <p class="text-amber-800 dark:text-amber-300 mt-0.5">
+            ${lowAttCount ? `${lowAttCount} student(s) currently fall below 75% attendance and are blocked from placement drive auto-registration.` : 'All tracked students meet the 75% minimum attendance requirement.'}
+          </p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800/60 text-xs">
+          <p class="font-bold text-teal-900 dark:text-teal-200">Energy Optimization</p>
+          <p class="text-teal-800 dark:text-teal-300 mt-0.5">
+            ${underutilized.length ? `${underutilized.map((l) => escapeHtml(l.name)).join(', ')} operating below 30% occupancy — enable Eco-Standby to save idle power.` : 'All underutilized labs are currently optimized in Eco-Standby.'}
+          </p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 text-xs">
+          <p class="font-bold text-indigo-900 dark:text-indigo-200">Placement Intervention</p>
+          <p class="text-indigo-800 dark:text-indigo-300 mt-0.5">
+            ${lowReady.length} student(s) score below 70% readiness and need targeted skill-gap workshops before upcoming hiring drives.
+          </p>
+        </div>
+      `;
+    }
+
+    function renderAttendance() {
+      const selectedDate = document.getElementById('att-date').value || '2026-12-08';
+      const dayRecord = state.attendance[selectedDate] || {};
+
+      document.getElementById('roll-call-body').innerHTML = state.students.map((s) => {
+        const status = dayRecord[s.id] || 'Unmarked';
+        const badgeCls = status === 'Present'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
+          : status === 'Late'
+          ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800'
+          : status === 'Absent'
+          ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800'
+          : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700';
+
+        return `
+          <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+            <td class="py-3 px-3 font-semibold text-slate-900 dark:text-white text-xs sm:text-sm">${escapeHtml(s.name)}</td>
+            <td class="py-3 px-3 text-xs text-slate-500 dark:text-slate-400">${escapeHtml(s.dept)}</td>
+            <td class="py-3 px-3">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeCls}">
+                ${escapeHtml(status)}
+              </span>
+            </td>
+            <td class="py-3 px-3 text-right space-x-1">
+              <button onclick="markAttendance(${s.id}, 'Present')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Present</button>
+              <button onclick="markAttendance(${s.id}, 'Late')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-semibold transition">Late</button>
+              <button onclick="markAttendance(${s.id}, 'Absent')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">Absent</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('att-summary-body').innerHTML = state.students.map((s) => {
+        const att = getStudentAttendance(s);
+        const eligible = att.pct >= 75;
+        const badgeCls = eligible
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
+          : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800';
+        return `
+          <tr>
+            <td class="py-2.5 px-2 font-semibold text-slate-900 dark:text-white">${escapeHtml(s.name)}</td>
+            <td class="py-2.5 px-2 text-slate-500 dark:text-slate-400">${att.present} / ${att.total}</td>
+            <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-slate-200">${att.pct}%</td>
+            <td class="py-2.5 px-2 text-right">
+              <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeCls}">
+                ${eligible ? 'Eligible (≥75%)' : 'At Risk (<75%)'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const sortedDates = Object.keys(state.attendance).sort().reverse();
+      document.getElementById('att-history-body').innerHTML = sortedDates.map((d) => {
+        const vals = Object.values(state.attendance[d] || {});
+        const p = vals.filter((v) => v === 'Present').length;
+        const l = vals.filter((v) => v === 'Late').length;
+        const a = vals.filter((v) => v === 'Absent').length;
+        return `
+          <tr onclick="selectAttendanceDate('${escapeHtml(d)}')" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60">
+            <td class="py-2 px-2 font-semibold text-brand-600 dark:text-brand-400">${escapeHtml(d)}</td>
+            <td class="py-2 px-2 text-emerald-600 dark:text-emerald-400 font-semibold">${p}</td>
+            <td class="py-2 px-2 text-amber-600 dark:text-amber-400 font-semibold">${l}</td>
+            <td class="py-2 px-2 text-rose-600 dark:text-rose-400 font-semibold">${a}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.selectAttendanceDate = function (dateStr) {
+      document.getElementById('att-date').value = dateStr;
+      renderAttendance();
+    };
+
+    window.markAttendance = function (studentId, status) {
+      const selectedDate = document.getElementById('att-date').value || '2026-12-08';
+      if (!state.attendance[selectedDate]) state.attendance[selectedDate] = {};
+      state.attendance[selectedDate][studentId] = status;
+      const stu = state.students.find((s) => s.id === studentId);
+      if (stu) delete stu.manualAttendance;
+      saveState();
+      renderAll();
+      showToast('Attendance Recorded', `${stu ? stu.name : 'Student'} marked ${status} on ${selectedDate}.`);
+    };
+
+    function getSimulatorInput() {
+      return {
+        name: document.getElementById('sim-name').value.trim() || 'New Student',
+        dept: document.getElementById('sim-dept').value,
+        cgpa: parseFloat(document.getElementById('sim-cgpa').value) || 0,
+        tech: parseFloat(document.getElementById('sim-tech').value) || 0,
+        projects: parseInt(document.getElementById('sim-projects').value, 10) || 0,
+        manualAttendance: parseFloat(document.getElementById('sim-att').value) || 0,
+        role: document.getElementById('sim-role').value,
+        skills: document.getElementById('sim-skills').value.split(',').map((s) => s.trim()).filter(Boolean),
+      };
+    }
+
+    function renderSimulatorPreview() {
+      const data = getSimulatorInput();
+      const res = evaluateStudent(data);
+      const scoreColor = res.score >= 80 ? 'text-emerald-400' : res.score >= 65 ? 'text-amber-400' : 'text-rose-400';
+
+      document.getElementById('simulator-output').innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-slate-400">Weighted Readiness Score</p>
+            <p class="text-xs text-slate-300 mt-0.5">${escapeHtml(data.role)} • Attendance ${res.attPct}%</p>
+          </div>
+          <span class="text-2xl font-extrabold ${scoreColor}">${res.score}%</span>
+        </div>
+        <div class="text-xs space-y-1.5">
+          <p class="font-semibold text-slate-200">
+            Missing Role Skills:
+            <span class="font-normal text-amber-300">${res.missing.length ? escapeHtml(res.missing.join(', ')) : 'None — Full Track Match!'}</span>
+          </p>
+          <p class="font-semibold text-slate-200">30-Day Preparation Roadmap:</p>
+          <ul class="list-disc list-inside text-slate-300 space-y-1">
+            ${res.roadmap.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    function renderStudents() {
+      const filter = document.getElementById('filter-dept').value;
+      const list = filter === 'ALL' ? state.students : state.students.filter((s) => s.dept === filter);
+
+      document.getElementById('students-table-body').innerHTML = list.map((s) => {
+        const { score, attPct } = evaluateStudent(s);
+        const scoreCls = score >= 80
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
+          : score >= 65
+          ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800'
+          : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800';
+
+        const attCls = attPct >= 75
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
+          : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800';
+
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+            <td class="py-3 px-3">
+              <p class="font-semibold text-slate-900 dark:text-white text-xs sm:text-sm">${escapeHtml(s.name)}</p>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(s.role)} • Tech ${s.tech}% • ${s.projects} Proj</span>
+            </td>
+            <td class="py-3 px-3 text-xs font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(s.dept)}</td>
+            <td class="py-3 px-3 text-xs font-bold text-slate-800 dark:text-slate-200">${Number(s.cgpa).toFixed(1)}</td>
+            <td class="py-3 px-3">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${attCls}">${attPct}%</span>
+            </td>
+            <td class="py-3 px-3">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${scoreCls}">${score}%</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderScheduler() {
+      const labSelect = document.getElementById('book-lab');
+      labSelect.innerHTML = state.labs.map((l) => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join('');
+
+      document.getElementById('labs-grid').innerHTML = state.labs.map((l) => {
+        const activeWatts = l.standby ? Math.round(l.watts * 0.25) : l.watts;
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(l.name)}</h4>
+                ${l.standby ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-300">Eco-Standby ON</span>' : ''}
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Occupancy: <strong>${l.occupied}/${l.capacity}</strong> seats • Power Draw: <strong>${activeWatts}W</strong>
+              </p>
+            </div>
+            <button onclick="toggleStandby('${l.id}')" class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+              l.standby
+                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                : 'bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:border-brand-500'
+            }">
+              ${l.standby ? 'Eco-Standby Active' : 'Enable Eco-Standby'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('bookings-table-body').innerHTML = state.bookings.map((b) => {
+        const lab = state.labs.find((l) => l.id === b.labId);
+        return `
+          <tr>
+            <td class="py-2.5 px-2 font-semibold text-slate-900 dark:text-white">${escapeHtml(lab ? lab.name : b.labId)}</td>
+            <td class="py-2.5 px-2 text-slate-500 dark:text-slate-400">${escapeHtml(b.date)}</td>
+            <td class="py-2.5 px-2 font-semibold text-brand-600 dark:text-brand-400">${escapeHtml(b.start)}–${escapeHtml(b.end)}</td>
+            <td class="py-2.5 px-2 text-slate-700 dark:text-slate-300">${escapeHtml(b.title)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.toggleStandby = function (labId) {
+      const lab = state.labs.find((l) => l.id === labId);
+      if (!lab) return;
+      lab.standby = !lab.standby;
+      if (lab.standby) lab.occupied = 0;
+      saveState();
+      renderAll();
+      showToast('Power Mode Updated', `${lab.name}: Eco-Standby ${lab.standby ? 'Enabled' : 'Disabled'}.`);
+    };
+
+    function renderDrives() {
+      document.getElementById('drives-list').innerHTML = state.drives.map((d) => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="text-base font-bold text-slate-900 dark:text-white">${escapeHtml(d.company)}</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(d.role)}</p>
+              </div>
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
+                Date: ${escapeHtml(d.date)}
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 bg-slate-50 dark:bg-slate-800/70 px-3 py-2 rounded-xl">
+              Eligibility: <strong>CGPA ≥ ${Number(d.cutoff).toFixed(1)}</strong> &amp; <strong>Attendance ≥ 75%</strong>
+            </p>
+
+            <div class="mt-3 space-y-1.5">
+              ${d.applicants.length ? d.applicants.map((a, idx) => `
+                <div class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/40 text-xs">
+                  <span class="font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(a.name)}</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                      ${escapeHtml(a.stage)}
+                    </span>
+                    <button onclick="advanceStage(${d.id}, ${idx})" class="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 hover:bg-brand-600 hover:text-white text-[11px] font-semibold transition">
+                      Advance
+                    </button>
+                  </div>
+                </div>
+              `).join('') : '<p class="text-xs text-slate-400 italic py-2">No applicants registered yet.</p>'}
+            </div>
+          </div>
+
+          <button onclick="autoRegisterEligible(${d.id})" class="w-full py-2 px-3 rounded-xl bg-slate-900 dark:bg-brand-600 hover:bg-slate-800 dark:hover:bg-brand-700 text-white text-xs font-semibold transition">
+            + Auto-Register Eligible Students
+          </button>
+        </div>
+      `).join('');
+    }
+
+    window.autoRegisterEligible = function (driveId) {
+      const drive = state.drives.find((d) => d.id === driveId);
+      if (!drive) return;
+      const existing = new Set(drive.applicants.map((a) => a.name));
+      let added = 0;
+
+      state.students.forEach((s) => {
+        const attPct = getStudentAttendance(s).pct;
+        if (s.cgpa >= drive.cutoff && attPct >= 75 && !existing.has(s.name)) {
+          drive.applicants.push({ name: s.name, stage: 'Registered' });
+          added += 1;
+        }
+      });
+
+      saveState();
+      renderAll();
+      if (added > 0) {
+        showToast('Students Registered', `Enrolled ${added} eligible student(s) meeting CGPA & ≥75% attendance.`);
+      } else {
+        showToast('No New Eligible Students', 'All students meeting CGPA & ≥75% attendance are already registered.', 'warning');
+      }
+    };
+
+    window.advanceStage = function (driveId, appIdx) {
+      const drive = state.drives.find((d) => d.id === driveId);
+      if (!drive || !drive.applicants[appIdx]) return;
+      const cur = STAGES.indexOf(drive.applicants[appIdx].stage);
+      drive.applicants[appIdx].stage = STAGES[(cur + 1) % STAGES.length];
+      saveState();
+      renderAll();
+    };
+
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('theme-toggle-label').textContent = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderOverview();
+      renderAttendance();
+      renderSimulatorPreview();
+      renderStudents();
+      renderScheduler();
+      renderDrives();
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // EVENT BINDINGS
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const updateClock = () => {
+        document.getElementById('live-clock').textContent = new Date().toLocaleString('en-IN', {
+          weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+        });
+      };
+      updateClock();
+      setInterval(updateClock, 30000);
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+        const sb = document.getElementById('sidebar');
+        sb.classList.toggle('hidden');
+        sb.classList.toggle('flex');
+      });
+
+      // Attendance Listeners
+      document.getElementById('att-date').value = '2026-12-08';
+      document.getElementById('att-date').addEventListener('change', renderAttendance);
+
+      document.getElementById('mark-all-present-btn').addEventListener('click', () => {
+        const selectedDate = document.getElementById('att-date').value || '2026-12-08';
+        if (!state.attendance[selectedDate]) state.attendance[selectedDate] = {};
+        state.students.forEach((s) => {
+          state.attendance[selectedDate][s.id] = 'Present';
+          delete s.manualAttendance;
+        });
+        saveState();
+        renderAll();
+        showToast('Roll-Call Complete', `All ${state.students.length} students marked Present for ${selectedDate}.`);
+      });
+
+      // Simulator Listeners
+      ['sim-name', 'sim-dept', 'sim-cgpa', 'sim-tech', 'sim-projects', 'sim-att', 'sim-role', 'sim-skills'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', renderSimulatorPreview);
+      });
+      document.getElementById('run-sim-btn').addEventListener('click', renderSimulatorPreview);
+
+      document.getElementById('simulator-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = getSimulatorInput();
+        const id = Date.now();
+        state.students.unshift({ id, ...data });
+
+        const today = document.getElementById('att-date').value || '2026-12-08';
+        if (!state.attendance[today]) state.attendance[today] = {};
+        state.attendance[today][id] = data.manualAttendance >= 75 ? 'Present' : 'Absent';
+
+        saveState();
+        renderAll();
+        showToast('Student Saved', `${data.name} added to Cohort Directory & Attendance Register.`);
+      });
+
+      document.getElementById('filter-dept').addEventListener('change', renderStudents);
+
+      // Scheduler Listeners
+      document.getElementById('book-date').value = '2026-12-10';
+      document.getElementById('booking-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const labId = document.getElementById('book-lab').value;
+        const date = document.getElementById('book-date').value;
+        const start = document.getElementById('book-start').value;
+        const end = document.getElementById('book-end').value;
+        const title = document.getElementById('book-title').value.trim();
+        const alertEl = document.getElementById('booking-alert');
+
+        if (!date || !start || !end || timeToMinutes(start) >= timeToMinutes(end)) {
+          alertEl.className = 'rounded-xl p-3 text-xs border bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200';
+          alertEl.textContent = 'Please select a valid date and ensure Start Time is earlier than End Time.';
+          alertEl.classList.remove('hidden');
+          return;
+        }
+
+        const newStart = timeToMinutes(start);
+        const newEnd = timeToMinutes(end);
+        const conflict = state.bookings.find(
+          (b) => b.labId === labId && b.date === date && newStart < timeToMinutes(b.end) && newEnd > timeToMinutes(b.start)
+        );
+
+        if (conflict) {
+          alertEl.className = 'rounded-xl p-3 text-xs border bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200';
+          alertEl.innerHTML = `<strong>Schedule Conflict:</strong> Overlaps with <em>"${escapeHtml(conflict.title)}"</em> (${escapeHtml(conflict.start)}–${escapeHtml(conflict.end)}).`;
+          alertEl.classList.remove('hidden');
+          showToast('Conflict Blocked', 'That facility is already booked during the selected window.', 'error');
+          return;
+        }
+
+        state.bookings.push({ id: Date.now(), labId, date, start, end, title });
+        alertEl.className = 'rounded-xl p-3 text-xs border bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200';
+        alertEl.textContent = `Confirmed: "${title}" on ${date} (${start}–${end}).`;
+        alertEl.classList.remove('hidden');
+        document.getElementById('book-title').value = '';
+        saveState();
+        renderAll();
+        showToast('Booking Confirmed', `${title} scheduled for ${date}.`);
+      });
+
+      // Recruitment Drives Listeners
+      document.getElementById('drive-date').value = '2026-12-20';
+      document.getElementById('drive-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const company = document.getElementById('drive-company').value.trim();
+        const role = document.getElementById('drive-role').value.trim();
+        const cutoff = parseFloat(document.getElementById('drive-cutoff').value) || 7.5;
+        const date = document.getElementById('drive-date').value;
+
+        state.drives.unshift({ id: Date.now(), company, role, cutoff, date, applicants: [] });
+        e.target.reset();
+        document.getElementById('drive-cutoff').value = '7.5';
+        document.getElementById('drive-date').value = '2026-12-20';
+        saveState();
+        renderAll();
+        showToast('Drive Published', `${company} (${role}) added to active drives.`);
+      });
+
+      // Theme, Export & Reset Listeners
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        const rows = [['Name', 'Department', 'Track', 'CGPA', 'Attendance%', 'TechScore', 'Projects', 'Readiness%']];
+        state.students.forEach((s) => {
+          const evalRes = evaluateStudent(s);
+          rows.push([s.name, s.dept, s.role, s.cgpa, evalRes.attPct, s.tech, s.projects, evalRes.score]);
+        });
+        const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        downloadFile('campusgrid_placement_attendance_report.csv', csv, 'text/csv;charset=utf-8;');
+        showToast('CSV Exported', 'Downloaded placement & attendance report.');
+      });
+
+      document.getElementById('export-readme-btn').addEventListener('click', () => {
+        const readme = `# CampusGrid — Smart Campus, Attendance & Placement Readiness Ecosystem\n\n## Chosen Vertical\nCampus Environment (Attendance Tracking, Placement Preparation, Resource Automation & Campus Analytics)\n\n## Problem Statement\nCampuses manage student attendance, placement readiness, lab scheduling, and recruitment drives in disconnected spreadsheets, causing attendance compliance blind spots, skill gaps, double-booked labs, and wasted idle lab energy.\n\n## Solution & Approach\nCampusGrid unifies five workflows in a single-file web application:\n1. **Overview & Telemetry:** Real-time KPIs for Placement Readiness Index, Campus Attendance Rate (<75% alerts), Lab Occupancy, and Energy Efficiency Score.\n2. **Student Attendance:** Daily roll-call register (Present/Late/Absent), cumulative attendance summary, and session history.\n3. **Placement & Skill Engine:** Weighted readiness calculator (30% Tech, 25% CGPA, 20% Role Skills, 15% Projects, 10% Attendance) with 30-day prep roadmaps.\n4. **Smart Lab Scheduler:** Interval overlap conflict detection and Eco-Standby power reduction.\n5. **Recruitment & Events:** Auto-registration enforcing both CGPA cutoffs and >= 75% attendance.\n\n## Technology Stack\n- HTML5, Tailwind CSS, Inter Typography\n- Vanilla JavaScript (ES6+) with localStorage persistence\n\n## Assumptions\n- Students require >= 75% attendance and minimum CGPA cutoff to auto-qualify for recruitment drives.\n`;
+        downloadFile('README.md', readme, 'text/markdown;charset=utf-8;');
+        showToast('README.md Downloaded', 'Ready for your GitHub submission.');
+      });
+
+      document.getElementById('reset-demo-btn').addEventListener('click', () => {
+        state = structuredClone(DEFAULT_STATE);
+        saveState();
+        renderAll();
+        showToast('Demo Reset', 'Restored default attendance, student, lab, and drive records.', 'warning');
+      });
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
